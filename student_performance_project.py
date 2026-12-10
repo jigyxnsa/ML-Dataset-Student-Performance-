@@ -1,5 +1,6 @@
 import pandas as pd
 import seaborn as sns
+
 import matplotlib.pyplot as plt
 from ucimlrepo import fetch_ucirepo
 
@@ -12,18 +13,7 @@ Y = student.data.targets
 parts = [part for part in (X, Y) if part is not None]
 df = pd.concat(parts, axis=1)
 
-print("ORIGINAL DATASET")
-print(df.head())
-print("\nDataset shape:", df.shape)
-print("\nDataset information:")
-df.info()
-
-# Data cleaning
-print("\nMissing values before cleaning:")
-print(df.isnull().sum())
-
-print("\nDuplicate rows before cleaning:", df.duplicated().sum())
-
+# Data cleaning (performed silently)
 df.columns = df.columns.astype(str).str.strip()
 for col in df.select_dtypes(include="object").columns:
     df[col] = df[col].str.strip()
@@ -31,16 +21,8 @@ for col in df.select_dtypes(include="object").columns:
 df = df.drop_duplicates()
 df = df.dropna().reset_index(drop=True)
 
-print("\nCLEANED DATASET")
-print(df.head())
-print("\nMissing values after cleaning:")
-print(df.isnull().sum())
-print("\nDuplicate rows after cleaning:", df.duplicated().sum())
-print("\nFinal dataset shape:", df.shape)
-
-# Save cleaned data in the same folder as this Python file
+# Save cleaned data without printing cleaning details
 df.to_csv("cleaned_student_dataset.csv", index=False)
-print("\nCleaned dataset saved as cleaned_student_dataset.csv")
 
 # Visualization
 sns.set_theme(style="whitegrid")
@@ -60,9 +42,6 @@ if final_grade:
     plt.ylabel("Number of Students")
     plt.tight_layout()
     plt.show()
-else:
-    print("G3 column not found. Skipping final-grade graph.")
-
 # 2. Gender distribution
 sex = get_col("sex")
 if sex:
@@ -73,9 +52,6 @@ if sex:
     plt.ylabel("Number of Students")
     plt.tight_layout()
     plt.show()
-else:
-    print("sex column not found. Skipping gender graph.")
-
 # 3. Study time distribution
 studytime = get_col("studytime")
 if studytime:
@@ -86,9 +62,6 @@ if studytime:
     plt.ylabel("Number of Students")
     plt.tight_layout()
     plt.show()
-else:
-    print("studytime column not found. Skipping study-time graph.")
-
 # 4. Absences versus final grade
 absences = get_col("absences")
 if absences and final_grade:
@@ -99,9 +72,6 @@ if absences and final_grade:
     plt.ylabel("Final Grade")
     plt.tight_layout()
     plt.show()
-else:
-    print("absences or G3 column not found. Skipping absences graph.")
-
 # 5. Previous grade versus final grade
 previous_grade = get_col("G2")
 if previous_grade and final_grade:
@@ -112,9 +82,6 @@ if previous_grade and final_grade:
     plt.ylabel("Final Grade (G3)")
     plt.tight_layout()
     plt.show()
-else:
-    print("G2 or G3 column not found. Skipping grade comparison graph.")
-
 # 6. Correlation heatmap for numerical columns
 numeric_df = df.select_dtypes(include="number")
 if not numeric_df.empty:
@@ -123,7 +90,4 @@ if not numeric_df.empty:
     plt.title("Correlation Heatmap")
     plt.tight_layout()
     plt.show()
-else:
-    print("No numerical columns found. Skipping correlation heatmap.")
 
-print("\nData cleaning and visualization completed!")
